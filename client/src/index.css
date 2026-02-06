@@ -1,0 +1,217 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Primary Brand Colors */
+  --brand-deep-teal: #276578;
+  --brand-medium-teal: #3A7A8C;
+  --brand-light-teal: #5A9AAC;
+  --brand-orange: #E5A33A;
+
+  /* Background Colors */
+  --bg-primary: #E8F4F8;
+  --bg-secondary: #B5D5E2;
+  --bg-card: #FFFFFF;
+  --bg-card-alt: rgba(232, 244, 248, 0.8);
+  --border-color: rgba(39, 101, 120, 0.25);
+
+  /* Text Colors */
+  --text-primary: #333333;
+  --text-secondary: #666666;
+  --text-muted: #808080;
+
+  /* 9 Vectors Colors - Assets */
+  --vector-market: #1E5A6B;
+  --vector-people: #2A7A8C;
+  --vector-finance: #1B6B5C;
+
+  /* 9 Vectors Colors - Processes */
+  --vector-strategy: #E5A33A;
+  --vector-operations: #3D8B9D;
+  --vector-execution: #4A9660;
+
+  /* 9 Vectors Colors - Structures */
+  --vector-expectations: #5C6B8A;
+  --vector-governance: #4A5568;
+  --vector-entity: #6B5B7A;
+}
+
+* {
+  font-family: 'Arial', system-ui, sans-serif;
+}
+
+body {
+  margin: 0;
+  background: linear-gradient(135deg, #E8F4F8 0%, #B5D5E2 100%);
+  min-height: 100vh;
+  color: var(--text-primary);
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #B5D5E2;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #276578;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #3A7A8C;
+}
+
+@layer components {
+  /* Card Styles */
+  .card {
+    @apply bg-white rounded-xl p-6;
+    border: 1px solid rgba(39, 101, 120, 0.25);
+    box-shadow: 0 2px 8px rgba(39, 101, 120, 0.08);
+  }
+
+  .metric-card {
+    @apply rounded-xl p-5;
+    background: linear-gradient(135deg, #FFFFFF 0%, rgba(232, 244, 248, 0.8) 100%);
+    border: 1px solid rgba(39, 101, 120, 0.25);
+    box-shadow: 0 2px 8px rgba(39, 101, 120, 0.08);
+    transition: all 0.3s ease;
+  }
+
+  .metric-card:hover {
+    border-color: #3A7A8C;
+    box-shadow: 0 4px 20px rgba(39, 101, 120, 0.12);
+  }
+
+  /* Button Styles */
+  .btn-primary {
+    @apply flex items-center gap-2 px-4 py-2 rounded-lg text-white text-sm font-medium;
+    background: #E5A33A;
+    box-shadow: 0 4px 14px rgba(229, 163, 58, 0.25);
+    transition: all 0.3s ease;
+  }
+
+  .btn-primary:hover {
+    background: #d49030;
+    box-shadow: 0 6px 20px rgba(229, 163, 58, 0.35);
+  }
+
+  .btn-secondary {
+    @apply flex items-center gap-2 px-3 py-2 rounded-lg text-sm;
+    background: rgba(39, 101, 120, 0.1);
+    color: #276578;
+    border: 1px solid rgba(39, 101, 120, 0.3);
+    transition: all 0.3s ease;
+  }
+
+  .btn-secondary:hover {
+    background: rgba(39, 101, 120, 0.2);
+    border-color: #3A7A8C;
+  }
+
+  .btn-teal {
+    @apply flex items-center gap-2 px-4 py-2 rounded-lg text-white text-sm font-medium;
+    background: #276578;
+    box-shadow: 0 4px 14px rgba(39, 101, 120, 0.25);
+    transition: all 0.3s ease;
+  }
+
+  .btn-teal:hover {
+    background: #3A7A8C;
+  }
+
+  /* Input Styles */
+  .input-field {
+    @apply w-full px-4 py-2 rounded-lg bg-white text-gray-900;
+    border: 1px solid rgba(39, 101, 120, 0.25);
+    transition: all 0.2s ease;
+  }
+
+  .input-field:focus {
+    border-color: #3A7A8C;
+    box-shadow: 0 0 0 2px rgba(58, 122, 140, 0.15);
+    outline: none;
+  }
+
+  /* Badge Styles */
+  .badge-brand {
+    @apply px-2 py-1 rounded-full text-xs font-medium;
+    background: rgba(229, 163, 58, 0.15);
+    color: #E5A33A;
+  }
+
+  .badge-teal {
+    @apply px-2 py-1 rounded-full text-xs font-medium;
+    background: rgba(39, 101, 120, 0.12);
+    color: #276578;
+  }
+
+  .badge-success {
+    @apply px-2 py-1 rounded-full text-xs font-medium;
+    background: rgba(74, 150, 96, 0.15);
+    color: #4A9660;
+  }
+
+  /* Navigation Styles */
+  .nav-item {
+    @apply flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200;
+    color: #666666;
+  }
+
+  .nav-item:hover {
+    background: #E8F4F8;
+    color: #276578;
+  }
+
+  .nav-item.active {
+    background: #276578;
+    color: white;
+    box-shadow: 0 2px 8px rgba(39, 101, 120, 0.3);
+  }
+
+  /* Progress Bar */
+  .progress-bar {
+    @apply h-2 rounded-full;
+    background: rgba(39, 101, 120, 0.15);
+  }
+
+  .progress-bar-fill {
+    @apply h-full rounded-full;
+    background: linear-gradient(90deg, #276578 0%, #3A7A8C 100%);
+    transition: width 500ms ease-out;
+  }
+}
+
+/* Animations */
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-slide-in {
+  animation: slideIn 0.3s ease-out;
+}
+
+@keyframes pulse-glow {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(39, 101, 120, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(39, 101, 120, 0);
+  }
+}
+
+.animate-pulse-glow {
+  animation: pulse-glow 2s infinite;
+}

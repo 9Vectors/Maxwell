@@ -1,0 +1,152 @@
+# Azure DevOps Pipeline for Maxwell.ai
+# Builds and deploys client and server to Azure App Service
+
+trigger:
+  branches:
+    include:
+      - main
+      - develop
+
+variables:
+  # Azure Resource Manager connection
+  azureSubscription: 'your-azure-subscription'
+  # App Service names
+  clientAppName: 'maxwell-client'
+  serverAppName: 'maxwell-api'
+  # Node version
+  nodeVersion: '20.x'
+
+stages:
+  - stage: Build
+    displayName: 'Build Stage'
+    jobs:
+      - job: BuildClient
+        displayName: 'Build Client'
+        pool:
+          vmImage: 'ubuntu-latest'
+        steps:
+          - task: NodeTool@0
+            inputs:
+              versionSpec: $(nodeVersion)
+            displayName: 'Install Node.js'
+
+          - script: |
+              cd client
+              npm ci
+              npm run build
+            displayName: 'Install dependencies and build client'
+
+          - task: ArchiveFiles@2
+            displayName: 'Archive client build'
+            inputs:
+              rootFolderOrFile: 'client/dist'
+              includeRootFolder: false
+              archiveType: 'zip'
+              archiveFile: '$(Build.ArtifactStagingDirectory)/client.zip'
+
+          - publish: $(Build.ArtifactStagingDirectory)/client.zip
+            artifact: client
+
+      - job: BuildServer
+        displayName: 'Build Server'
+        pool:
+          vmImage: 'ubuntu-latest'
+        steps:
+          - task: NodeTool@0
+            inputs:
+              versionSpec: $(nodeVersion)
+            displayName: 'Install Node.js'
+
+          - script: |
+              cd server
+              npm ci
+            displayName: 'Install server dependencies'
+
+          - task: ArchiveFiles@2
+            displayName: 'Archive server'
+            inputs:
+              rootFolderOrFile: 'server'
+              includeRootFolder: false
+              archiveType: 'zip'
+              archiveFile: '$(Build.ArtifactStagingDirectory)/server.zip'
+
+          - publish: $(Build.ArtifactStagingDirectory)/server.zip
+            artifact: server
+
+  - stage: DeployDev
+    displayName: 'Deploy to Development'
+    dependsOn: Build
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/develop'))
+    jobs:
+      - deployment: DeployClient
+        displayName: 'Deploy Client to Dev'
+        environment: 'development'
+        pool:
+          vmImage: 'ubuntu-latest'
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - task: AzureWebApp@1
+                  displayName: 'Deploy Client to Azure'
+                  inputs:
+                    azureSubscription: $(azureSubscription)
+                    appType: 'webAppLinux'
+                    appName: '$(clientAppName)-dev'
+                    package: '$(Pipeline.Workspace)/client/client.zip'
+
+      - deployment: DeployServer
+        displayName: 'Deploy Server to Dev'
+        environment: 'development'
+        pool:
+          vmImage: 'ubuntu-latest'
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - task: AzureWebApp@1
+                  displayName: 'Deploy Server to Azure'
+                  inputs:
+                    azureSubscription: $(azureSubscription)
+                    appType: 'webAppLinux'
+                    appName: '$(serverAppName)-dev'
+                    package: '$(Pipeline.Workspace)/server/server.zip'
+
+  - stage: DeployProd
+    displayName: 'Deploy to Production'
+    dependsOn: Build
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+    jobs:
+      - deployment: DeployClient
+        displayName: 'Deploy Client to Production'
+        environment: 'production'
+        pool:
+          vmImage: 'ubuntu-latest'
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - task: AzureWebApp@1
+                  displayName: 'Deploy Client to Azure'
+                  inputs:
+                    azureSubscription: $(azureSubscription)
+                    appType: 'webAppLinux'
+                    appName: $(clientAppName)
+                    package: '$(Pipeline.Workspace)/client/client.zip'
+
+      - deployment: DeployServer
+        displayName: 'Deploy Server to Production'
+        environment: 'production'
+        pool:
+          vmImage: 'ubuntu-latest'
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - task: AzureWebApp@1
+                  displayName: 'Deploy Server to Azure'
+                  inputs:
+                    azureSubscription: $(azureSubscription)
+                    appType: 'webAppLinux'
+                    appName: $(serverAppName)
+                    package: '$(Pipeline.Workspace)/server/server.zip'
