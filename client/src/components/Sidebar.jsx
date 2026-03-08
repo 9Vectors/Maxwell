@@ -55,7 +55,7 @@ function Sidebar({ activeSection, onNavigate, collapsed, setCollapsed }) {
             <button
               key={item.id}
               onClick={() => onNavigate(item.id)}
-              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 ${
+              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-left transition-all duration-200 ${
                 isActive
                   ? 'bg-[#276578] text-white shadow-md'
                   : 'text-[#666666] hover:bg-[#E8F4F8] hover:text-[#276578]'

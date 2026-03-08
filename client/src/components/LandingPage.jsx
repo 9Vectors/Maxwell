@@ -1,6 +1,8 @@
 import { useState, useCallback } from 'react'
 import Header from './Header'
 import Sidebar from './Sidebar'
+import AssessmentSection from './AssessmentSection'
+import InsightsSection from './InsightsSection'
 import {
   TrendingUp,
   TrendingDown,
@@ -18,18 +20,42 @@ import {
 const lawCategories = [
   {
     name: 'Foundation Laws',
-    laws: ['The Law of the Lid', 'The Law of Influence', 'The Law of Process', 'The Law of Navigation', 'The Law of Addition', 'The Law of Solid Ground', 'The Law of Respect'],
-    color: '#276578'
+    color: '#276578',
+    laws: [
+      { id: 1, name: 'The Law of the Lid', description: 'Leadership ability determines a person\'s level of effectiveness. To reach the highest level, you must raise your leadership lid.' },
+      { id: 2, name: 'The Law of Influence', description: 'The true measure of leadership is influence — nothing more, nothing less. Title alone doesn\'t make you a leader.' },
+      { id: 3, name: 'The Law of Process', description: 'Leadership develops daily, not in a day. Investing in growth over time is what separates great leaders from average ones.' },
+      { id: 4, name: 'The Law of Navigation', description: 'Anyone can steer the ship, but it takes a leader to chart the course. Leaders see the full journey before it begins.' },
+      { id: 5, name: 'The Law of Addition', description: 'Leaders add value by serving others. The most effective leaders are those who put their team\'s needs first.' },
+      { id: 6, name: 'The Law of Solid Ground', description: 'Trust is the foundation of leadership. When you build trust, you build influence. When you lose it, you lose everything.' },
+      { id: 7, name: 'The Law of Respect', description: 'People naturally follow leaders stronger than themselves. Respect is earned through strength, courage, and consistency.' },
+    ]
   },
   {
     name: 'Growth Laws',
-    laws: ['The Law of Intuition', 'The Law of Magnetism', 'The Law of Connection', 'The Law of Inner Circle', 'The Law of Empowerment', 'The Law of the Picture', 'The Law of Buy-In'],
-    color: '#3A7A8C'
+    color: '#3A7A8C',
+    laws: [
+      { id: 8, name: 'The Law of Intuition', description: 'Leaders evaluate everything with a leadership bias. Intuition comes from experience, and it separates good leaders from great ones.' },
+      { id: 9, name: 'The Law of Magnetism', description: 'Who you are is who you attract. If you want to attract better people, become a better leader yourself.' },
+      { id: 10, name: 'The Law of Connection', description: 'Leaders touch a heart before they ask for a hand. You must connect with people before you can ask them to follow.' },
+      { id: 11, name: 'The Law of the Inner Circle', description: 'A leader\'s potential is determined by those closest to them. Surround yourself with great people and your lid rises.' },
+      { id: 12, name: 'The Law of Empowerment', description: 'Only secure leaders give power to others. Empowering others is the mark of a confident, mature leader.' },
+      { id: 13, name: 'The Law of the Picture', description: 'People do what people see. Leaders set the example — your actions speak louder than your words ever will.' },
+      { id: 14, name: 'The Law of Buy-In', description: 'People buy into the leader, then the vision. Your credibility must come before your vision will be accepted.' },
+    ]
   },
   {
     name: 'Impact Laws',
-    laws: ['The Law of Victory', 'The Law of Big Mo', 'The Law of Priorities', 'The Law of Sacrifice', 'The Law of Timing', 'The Law of Explosive Growth', 'The Law of Legacy'],
-    color: '#E5A33A'
+    color: '#E5A33A',
+    laws: [
+      { id: 15, name: 'The Law of Victory', description: 'Leaders find a way for the team to win. Great leaders refuse to accept defeat and do whatever it takes to succeed.' },
+      { id: 16, name: 'The Law of the Big Mo', description: 'Momentum is a leader\'s best friend. It takes effort to create, but once you have it, it multiplies your results.' },
+      { id: 17, name: 'The Law of Priorities', description: 'Leaders understand that activity is not necessarily accomplishment. Focus on what matters most, not just what\'s urgent.' },
+      { id: 18, name: 'The Law of Sacrifice', description: 'A leader must give up to go up. The higher the level of leadership, the greater the sacrifice required.' },
+      { id: 19, name: 'The Law of Timing', description: 'When to lead is as important as what to do and where to go. The wrong action at the wrong time is a disaster.' },
+      { id: 20, name: 'The Law of Explosive Growth', description: 'To add growth, lead followers — to multiply, lead leaders. Developing leaders is the highest-leverage thing you can do.' },
+      { id: 21, name: 'The Law of Legacy', description: 'A leader\'s lasting value is measured by succession. What you leave behind in others is your greatest leadership achievement.' },
+    ]
   }
 ]
 
@@ -46,13 +72,11 @@ const metrics = [
 function LandingPage() {
   const [activeSection, setActiveSection] = useState('dashboard')
   const [collapsed, setCollapsed] = useState(false)
+  const [assessmentScores, setAssessmentScores] = useState(null)
 
   const handleNavigate = useCallback((sectionId) => {
     setActiveSection(sectionId)
-    const element = document.getElementById(sectionId)
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth', block: 'start' })
-    }
+    window.scrollTo({ top: 0, behavior: 'smooth' })
   }, [])
 
   return (
@@ -72,6 +96,35 @@ function LandingPage() {
         }`}
       >
         <div className="max-w-[1600px] mx-auto px-6">
+
+          {/* Assessment Page */}
+          {activeSection === 'assessment' && (
+            <section className="mb-8">
+              <div className="mb-6">
+                <h2 className="text-xl font-bold text-text-primary">Leadership Assessment</h2>
+                <p className="text-sm text-text-secondary">Rate yourself across all 21 Laws — Claude will score and analyze your results</p>
+              </div>
+              <AssessmentSection onComplete={(scores) => {
+                setAssessmentScores(scores)
+                handleNavigate('insights')
+              }} />
+            </section>
+          )}
+
+          {/* Insights Page */}
+          {activeSection === 'insights' && (
+            <section className="mb-8">
+              <div className="mb-6">
+                <h2 className="text-xl font-bold text-text-primary">AI Insights</h2>
+                <p className="text-sm text-text-secondary">Claude-powered leadership coaching tied to Maxwell's Laws and M13 attributes</p>
+              </div>
+              <InsightsSection assessmentScores={assessmentScores} />
+            </section>
+          )}
+
+          {/* Dashboard + Laws (default view) */}
+          {activeSection !== 'assessment' && activeSection !== 'insights' && (
+            <>
           {/* Welcome Section */}
           <section id="dashboard" className="scroll-mt-20 mb-8">
             <div className="flex items-center justify-between mb-6">
@@ -84,7 +137,7 @@ function LandingPage() {
                   <Activity className="w-3 h-3" />
                   Live Updates
                 </span>
-                <button className="btn-primary">
+                <button className="btn-primary" onClick={() => handleNavigate('insights')}>
                   <Sparkles className="w-4 h-4" />
                   Get AI Recommendations
                 </button>
@@ -135,30 +188,33 @@ function LandingPage() {
               </button>
             </div>
 
-            <div className="grid grid-cols-3 gap-6">
+            <div className="space-y-6">
               {lawCategories.map((category, catIndex) => (
-                <div key={catIndex} className="card">
-                  <div className="flex items-center gap-3 mb-4">
-                    <div
-                      className="w-3 h-3 rounded-full"
-                      style={{ backgroundColor: category.color }}
-                    />
+                <div key={catIndex}>
+                  <div className="flex items-center gap-3 mb-3">
+                    <div className="w-3 h-3 rounded-full" style={{ backgroundColor: category.color }} />
                     <h3 className="font-semibold text-text-primary">{category.name}</h3>
                     <span className="badge-teal">{category.laws.length} Laws</span>
                   </div>
-                  <div className="space-y-2">
-                    {category.laws.slice(0, 4).map((law, lawIndex) => (
+                  <div className="grid grid-cols-3 gap-3">
+                    {category.laws.map((law) => (
                       <div
-                        key={lawIndex}
-                        className="flex items-center justify-between p-2 rounded-lg hover:bg-[#E8F4F8] transition-colors cursor-pointer group"
+                        key={law.id}
+                        className="p-4 rounded-xl border border-[#276578]/10 hover:border-[#276578]/30 hover:shadow-sm transition-all cursor-default"
+                        style={{ background: `${category.color}06` }}
                       >
-                        <span className="text-sm text-text-secondary group-hover:text-[#276578]">{law}</span>
-                        <ArrowRight className="w-4 h-4 text-text-muted opacity-0 group-hover:opacity-100 transition-opacity" />
+                        <div className="flex items-center gap-2 mb-2">
+                          <span
+                            className="text-xs font-bold px-1.5 py-0.5 rounded"
+                            style={{ background: `${category.color}20`, color: category.color }}
+                          >
+                            #{law.id}
+                          </span>
+                        </div>
+                        <p className="text-sm font-semibold text-text-primary mb-1">{law.name}</p>
+                        <p className="text-xs text-text-secondary leading-relaxed">{law.description}</p>
                       </div>
                     ))}
-                    {category.laws.length > 4 && (
-                      <p className="text-xs text-text-muted pl-2">+{category.laws.length - 4} more laws</p>
-                    )}
                   </div>
                 </div>
               ))}
@@ -214,15 +270,16 @@ function LandingPage() {
           {/* Quick Actions */}
           <section className="grid grid-cols-4 gap-4">
             {[
-              { title: 'Take Assessment', desc: 'Evaluate your leadership across all 21 laws', icon: Target, color: '#276578' },
-              { title: 'Team Analysis', desc: 'Analyze your team\'s collective leadership', icon: Users, color: '#3A7A8C' },
-              { title: 'Learning Paths', desc: 'Structured courses for each law', icon: BookOpen, color: '#5A9AAC' },
-              { title: 'Get Coached', desc: 'AI-powered leadership coaching', icon: Brain, color: '#E5A33A' },
+              { title: 'Take Assessment', desc: 'Evaluate your leadership across all 21 laws', icon: Target, color: '#276578', section: 'assessment' },
+              { title: 'Team Analysis', desc: 'Analyze your team\'s collective leadership', icon: Users, color: '#3A7A8C', section: 'team' },
+              { title: 'View All Laws', desc: 'Browse all 21 laws with definitions', icon: BookOpen, color: '#5A9AAC', section: 'laws' },
+              { title: 'Get AI Insights', desc: 'Claude-powered leadership coaching', icon: Brain, color: '#E5A33A', section: 'insights' },
             ].map((action, index) => {
               const Icon = action.icon
               return (
                 <div
                   key={index}
+                  onClick={() => handleNavigate(action.section)}
                   className="card hover:shadow-card-hover cursor-pointer group transition-all duration-300"
                 >
                   <div
@@ -241,6 +298,8 @@ function LandingPage() {
               )
             })}
           </section>
+            </>
+          )}
         </div>
       </main>
     </div>

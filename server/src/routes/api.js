@@ -1,4 +1,6 @@
 import express from 'express'
+import { generateLeadershipInsights, analyzeAssessment, chat } from '../services/claudeService.js'
+import { NINE_VECTORS, NINE_VECTORS_META } from '../data/nineVectors.js'
 
 const router = express.Router()
 
@@ -64,30 +66,23 @@ router.get('/laws/category/:category', (req, res) => {
 })
 
 // Assessment endpoints
-router.post('/assessment/submit', (req, res) => {
+router.post('/assessment/submit', async (req, res) => {
   const { userId, answers } = req.body
 
-  // Mock assessment processing
-  const scores = {
-    foundation: Math.floor(Math.random() * 30) + 70,
-    growth: Math.floor(Math.random() * 30) + 70,
-    impact: Math.floor(Math.random() * 30) + 70,
-    overall: Math.floor(Math.random() * 20) + 75
+  try {
+    const result = await analyzeAssessment({ userId, answers })
+    res.json({
+      success: true,
+      data: {
+        userId,
+        ...result,
+        completedAt: new Date().toISOString(),
+      }
+    })
+  } catch (error) {
+    console.error('Assessment analysis error:', error)
+    res.status(500).json({ success: false, message: 'Failed to analyze assessment' })
   }
-
-  res.json({
-    success: true,
-    data: {
-      userId,
-      scores,
-      completedAt: new Date().toISOString(),
-      recommendations: [
-        'Focus on The Law of Navigation to improve strategic planning',
-        'Your Law of Influence score shows strong potential',
-        'Consider exploring The Law of the Inner Circle for team development'
-      ]
-    }
-  })
 })
 
 // Get user dashboard data
@@ -118,29 +113,85 @@ router.get('/dashboard/:userId', (req, res) => {
 })
 
 // AI Insights endpoint
-router.post('/insights/generate', (req, res) => {
-  const { userId, context } = req.body
+router.post('/insights/generate', async (req, res) => {
+  const { userId, scores, context } = req.body
 
-  res.json({
-    success: true,
-    data: {
-      insights: [
-        {
-          title: 'Leadership Opportunity Detected',
-          description: 'Based on your recent assessment, focusing on The Law of the Lid could increase your team effectiveness by 15%.',
-          priority: 'high',
-          law: 'The Law of the Lid'
-        },
-        {
-          title: 'Team Growth Pattern',
-          description: 'Your team shows strong alignment with The Law of Connection. Consider leveraging this strength.',
-          priority: 'medium',
-          law: 'The Law of Connection'
-        }
-      ],
-      generatedAt: new Date().toISOString()
-    }
-  })
+  try {
+    const insights = await generateLeadershipInsights({ userId, scores, context })
+    res.json({
+      success: true,
+      data: {
+        insights,
+        generatedAt: new Date().toISOString()
+      }
+    })
+  } catch (error) {
+    console.error('Insights generation error:', error)
+    res.status(500).json({ success: false, message: 'Failed to generate insights' })
+  }
+})
+
+// AI Chat endpoint
+router.post('/chat', async (req, res) => {
+  const { messages, context } = req.body
+
+  if (!messages || !Array.isArray(messages) || messages.length === 0) {
+    return res.status(400).json({ success: false, message: 'messages array is required' })
+  }
+
+  try {
+    const reply = await chat({ messages, context })
+    res.json({
+      success: true,
+      data: {
+        message: reply,
+        timestamp: new Date().toISOString()
+      }
+    })
+  } catch (error) {
+    console.error('Chat error:', error)
+    res.status(500).json({ success: false, message: 'Failed to generate response' })
+  }
+})
+
+// ==================
+// 9Vectors Ontology
+// ==================
+
+// Full schema — all 9 vectors, 37 sub-vectors, 571 themes
+router.get('/vectors', (req, res) => {
+  res.json({ success: true, data: NINE_VECTORS, meta: NINE_VECTORS_META })
+})
+
+// Single vector by ID (market, people, finance, etc.)
+router.get('/vectors/:vectorId', (req, res) => {
+  const vector = NINE_VECTORS[req.params.vectorId]
+  if (!vector) {
+    return res.status(404).json({ success: false, message: `Vector '${req.params.vectorId}' not found` })
+  }
+  res.json({ success: true, data: vector })
+})
+
+// Sub-vectors for a vector
+router.get('/vectors/:vectorId/subvectors', (req, res) => {
+  const vector = NINE_VECTORS[req.params.vectorId]
+  if (!vector) {
+    return res.status(404).json({ success: false, message: `Vector '${req.params.vectorId}' not found` })
+  }
+  res.json({ success: true, data: vector.subVectors, vectorId: req.params.vectorId })
+})
+
+// Themes for a specific sub-vector
+router.get('/vectors/:vectorId/subvectors/:subVectorName/themes', (req, res) => {
+  const vector = NINE_VECTORS[req.params.vectorId]
+  if (!vector) {
+    return res.status(404).json({ success: false, message: `Vector '${req.params.vectorId}' not found` })
+  }
+  const subVector = vector.subVectors[req.params.subVectorName]
+  if (!subVector) {
+    return res.status(404).json({ success: false, message: `Sub-vector '${req.params.subVectorName}' not found` })
+  }
+  res.json({ success: true, data: subVector.themes, count: subVector.themes.length })
 })
 
 export default router
